@@ -149,6 +149,10 @@ public class AnomalyJsonToStringPayloadFn extends RichMapFunction<String, String
 			List<String> anomalyScore1 = overallAnomalyRunner1.run(measureDoubleValues1);
 			//logger.info("anomaly "+measureTypes.SAMPLED_REACTOR_FEED_STREAM6+ anomalyScore1.toString());
 			timestreamMeasures.put("anomaly_score_stream6", anomalyScore1.get(0));
+			if (overallAnomalyRunner1.isColdStartProtectionEnabled() && anomalyScore1.size() >= 3) {
+				timestreamMeasures.put("anomaly_score_stream6_confidence", anomalyScore1.get(1));
+				timestreamMeasures.put("anomaly_score_stream6_is_cold_start", anomalyScore1.get(2));
+			}
 			
 			// merge the two measurements hashmaps before creating TimestreamPoints to include all analyzed values
 			timestreamMeasures.putAll(analyzedMeasures1);
@@ -167,6 +171,10 @@ public class AnomalyJsonToStringPayloadFn extends RichMapFunction<String, String
 			List<String> anomalyScore2 = overallAnomalyRunner2.run(measureDoubleValues2);
 			//logger.info("anomaly "+measureTypes.SAMPLED_PURGE_GAS_ANALYSIS_STREAM9+ anomalyScore2.toString());
 			timestreamMeasures.put("anomaly_score_stream9", anomalyScore2.get(0));
+			if (overallAnomalyRunner2.isColdStartProtectionEnabled() && anomalyScore2.size() >= 3) {
+				timestreamMeasures.put("anomaly_score_stream9_confidence", anomalyScore2.get(1));
+				timestreamMeasures.put("anomaly_score_stream9_is_cold_start", anomalyScore2.get(2));
+			}
 
 			// merge the two measurements hashmaps before creating TimestreamPoints to include all analyzed values
 			timestreamMeasures.putAll(analyzedMeasures2);
@@ -185,6 +193,10 @@ public class AnomalyJsonToStringPayloadFn extends RichMapFunction<String, String
 			List<String> anomalyScore3 = overallAnomalyRunner3.run(measureDoubleValues3);
 			//logger.info("anomaly "+measureTypes.SAMPLED_PRODUCT_ANALYSIS_STREAM11+ anomalyScore3.toString());
 			timestreamMeasures.put("anomaly_score_stream_11", anomalyScore3.get(0));
+			if (overallAnomalyRunner3.isColdStartProtectionEnabled() && anomalyScore3.size() >= 3) {
+				timestreamMeasures.put("anomaly_score_stream_11_confidence", anomalyScore3.get(1));
+				timestreamMeasures.put("anomaly_score_stream_11_is_cold_start", anomalyScore3.get(2));
+			}
 
 			// merge the two measurements hashmaps before creating TimestreamPoints to include all analyzed values
 			timestreamMeasures.putAll(analyzedMeasures3);

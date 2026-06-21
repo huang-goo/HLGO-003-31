@@ -35,14 +35,16 @@ public class StreamingJob extends AnomalyDetector {
 
 	private static final Logger logger = LoggerFactory.getLogger(StreamingJob.class);
 	public StreamingJob(ParameterTool parameter) {
-		super(parameter, AnomalyScoreTransformer::new);
+		super(parameter, forest -> new AnomalyScoreTransformer(forest, parameter));
 	}
 
 	public static class AnomalyScoreTransformer implements LineTransformer {
 		private final RandomCutForest forest;
+		private final boolean coldStartProtectionEnabled;
 
-		public AnomalyScoreTransformer(RandomCutForest forest) {
+		public AnomalyScoreTransformer(RandomCutForest forest, ParameterTool parameter) {
 			this.forest = forest;
+			this.coldStartProtectionEnabled = Boolean.parseBoolean(parameter.get("RcfColdStartProtection", "false"));
 		}
 
 		@Override
@@ -59,7 +61,13 @@ public class StreamingJob extends AnomalyDetector {
 
 		@Override
 		public List<String> getResultColumnNames() {
-			return Collections.singletonList("anomaly_score");
+			List<String> names = new ArrayList<>();
+			names.add("anomaly_score");
+			if (coldStartProtectionEnabled) {
+				names.add("anomaly_score_confidence");
+				names.add("is_cold_start");
+			}
+			return names;
 		}
 
 		@Override
@@ -118,6 +126,9 @@ public class StreamingJob extends AnomalyDetector {
 		params.add("RcfSampleSize: "+parameter.get("RcfSampleSize")+nl);
 		params.add("RcfLambda: "+parameter.get("RcfLambda")+nl);
 		params.add("RcfRandomSeed: "+parameter.get("RcfRandomSeed")+nl);
+		params.add("RcfColdStartProtection: "+parameter.get("RcfColdStartProtection", "false")+nl);
+		params.add("RcfColdStartDecayExponent: "+parameter.get("RcfColdStartDecayExponent", "1.0")+nl);
+		params.add("RcfColdStartPadWithZeros: "+parameter.get("RcfColdStartPadWithZeros", "false")+nl);
 		
 		logger.info("APPLICATION PARAMETERS: "+nl+params);
 
